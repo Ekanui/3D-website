@@ -1,88 +1,151 @@
-import { Canvas, useFrame } from '@react-three/fiber'
-import { useRef, useState, useEffect, Suspense } from 'react'
-import { Text, useGLTF } from '@react-three/drei'
-import * as THREE from 'three'
-function Model() {
-  const { scene } = useGLTF('/model.glb')
-  return <primitive object={scene} scale={1.5} position={[0, -1, 0]} />
-}
-function FloatingStructure() {
-  const group = useRef()
-  useFrame((state, delta) => {
-    group.current.rotation.y += delta * 0.1
-    group.current.children[0].rotation.y += delta * 0.5
-    group.current.children[1].rotation.y += delta * 0.3
-  })
-  return (
-    <group ref={group}>
-      <mesh>
-        <dodecahedronGeometry args={[1.5, 0]} />
-        <meshStandardMaterial color="#3b82f1"  />
-      </mesh>
-      {[
-        { position: [3, 0, 0], materialColor: "yellow" },
-        { position: [-3, 0, 0], materialColor: "cyan" }
-      ].map(({ position, materialColor }) => (
-        <mesh key={position} position={position}>
-          <icosahedronGeometry args={[0.5, 0]} />
-          <meshBasicMaterial color={materialColor} wireframe />
-        </mesh>
-      ))
-      })
-    </group>
-  )
-}
-function SceneBackground() {
-  return <></>
-}
-function CameraRig({ children }) {
-  useFrame((state, delta) => {
-    const { x, y } = state.pointer
-    state.camera.rotation.x = THREE.MathUtils.lerp(state.camera.rotation.x, y * 0.1, 0.05)
-    state.camera.rotation.y = THREE.MathUtils.lerp(state.camera.rotation.y, -x * 0.1, 0.05)
-  })
-  return <>{children}</>
-}
+import { useState, useCallback } from 'react'
+import { PROJECTS, SECTIONS } from './data/projects'
+import { SpaceScene } from './components/scene/SpaceScene'
+import { ProjectDetailModal } from './components/ui/ProjectDetailModal'
+import { SectionPanel } from './components/ui/SectionPanel'
+import { playHoverTone, playSelectTone, playCloseTone } from './utils/soundFx'
+
 export default function App() {
+  const [activeSection, setActiveSection] = useState('projects')
+  const [selectedProject, setSelectedProject] = useState(null)
+  const [muted, setMuted] = useState(false)
+
+  const handleSelectProject = useCallback(
+    (project) => {
+      playSelectTone(muted)
+      setSelectedProject(project)
+    },
+    [muted]
+  )
+
+  const handleCloseModal = useCallback(() => {
+    playCloseTone(muted)
+    setSelectedProject(null)
+  }, [muted])
+
+  const handleSelectAdjacent = useCallback(
+    (offset) => {
+      if (!selectedProject) return
+      const currentIdx = PROJECTS.findIndex((p) => p.id === selectedProject.id)
+      const nextIdx = (currentIdx + offset + PROJECTS.length) % PROJECTS.length
+      playSelectTone(muted)
+      setSelectedProject(PROJECTS[nextIdx])
+    },
+    [selectedProject, muted]
+  )
+
+  const handleSwitchSection = useCallback(
+    (sectionId) => {
+      playSelectTone(muted)
+      setActiveSection(sectionId)
+    },
+    [muted]
+  )
+
   return (
-    <div className="relative w-full h-screen bg-slate-950 text-white overflow-hidden font-sans uppercase">
-      {/* 3D Background */}
-      <div className="absolute inset-0 z-0">
-        <Canvas camera={{ position: [0, 0, 10] }}>
-          <CameraRig>
-            <Suspense fallback={null}>
-              <ambientLight intensity={0.3} />
-              <pointLight position={[10, 10, 10]} intensity={1} />
-              <FloatingStructure />
-            </Suspense>
-          </CameraRig>
-        </Canvas>
+    <div className="relative w-full min-h-screen md:h-screen bg-slate-950 text-white overflow-y-auto md:overflow-hidden font-sans uppercase">
+      {/* 3D Space Background */}
+      <div className="fixed inset-0 z-0">
+        <SpaceScene activeProject={selectedProject} />
       </div>
-      {/* Game Menu UI */}
-      <div className="relative z-10 w-full h-full p-12 flex flex-col justify-between pointer-events-none">
-        <header className="pointer-events-auto">
-          <h1 className="text-5xl font-black tracking-tighter">Nitisak HOUNGALOUNE</h1>
-          <p className="text-blue-400 font-mono text-sm tracking-widest mt-2">// Computer Engineer</p>
-        </header>
-        <nav className="flex flex-col gap-4 w-64 pointer-events-auto">
-          {[
-            { title: "IoT Home Controller", desc: "C++ / MQTT" },
-            { title: "Algorithm Visualizer", desc: "React / Logic" },
-            { title: "Sentiment Analysis", desc: "Python / NN" },
-          ].map((item, i) => (
-            <button 
-              key={i}
-              className="group text-left border-l-4 border-slate-700 hover:border-blue-500 pl-6 py-4 bg-slate-900/40 backdrop-blur transition-all hover:translate-x-2"
+
+      {/* Space HUD Overlay */}
+      <div className="relative z-10 w-full min-h-screen md:h-full p-6 sm:p-8 md:p-12 flex flex-col justify-between gap-8 pointer-events-none">
+        <header className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 pointer-events-auto">
+          <div>
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tighter">
+              Nitisak HOUNGALOUNE
+            </h1>
+            <p className="text-sky-400 font-mono text-xs sm:text-sm tracking-widest mt-2">
+              // Computer Engineer · Deep-Space Portfolio
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {SECTIONS.map((section) => {
+              const isActive = activeSection === section.id
+              return (
+                <button
+                  key={section.id}
+                  type="button"
+                  onMouseEnter={() => playHoverTone(muted)}
+                  onClick={() => handleSwitchSection(section.id)}
+                  className={`rounded-md border px-3 py-1.5 font-mono text-xs tracking-wider transition-colors ${
+                    isActive
+                      ? 'border-sky-400 bg-sky-500/20 text-sky-200'
+                      : 'border-slate-700 bg-slate-900/60 text-slate-300 hover:border-sky-400/60 hover:text-white'
+                  }`}
+                >
+                  {section.label}
+                </button>
+              )
+            })}
+
+            <button
+              type="button"
+              aria-label={muted ? 'Unmute audio' : 'Mute audio'}
+              aria-pressed={muted}
+              onClick={() => setMuted((prev) => !prev)}
+              className="rounded-md border border-slate-700 bg-slate-900/60 px-3 py-1.5 font-mono text-xs tracking-wider text-slate-300 hover:border-sky-400/60 hover:text-white transition-colors"
             >
-              <h3 className="text-lg font-bold group-hover:text-blue-400">{item.title}</h3>
-              <p className="text-xs text-slate-500 font-mono">{item.desc}</p>
+              {muted ? 'Audio: OFF' : 'Audio: ON'}
             </button>
-          ))}
-        </nav>
-        <footer className="pointer-events-auto">
-          <p className="text-slate-600 font-mono text-xs italic">System Status: Ready to build</p>
+          </div>
+        </header>
+
+        <main className="my-auto">
+          {activeSection === 'projects' ? (
+            <nav
+              aria-label="Mission Projects"
+              className="flex flex-col gap-3 sm:gap-4 w-full max-w-xs sm:max-w-sm pointer-events-auto"
+            >
+              {PROJECTS.map((item) => {
+                const isSelected = selectedProject?.id === item.id
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onMouseEnter={() => playHoverTone(muted)}
+                    onClick={() => handleSelectProject(item)}
+                    className={`group text-left border-l-4 pl-5 sm:pl-6 py-3.5 sm:py-4 bg-slate-900/50 backdrop-blur-md transition-all hover:translate-x-2 ${
+                      isSelected
+                        ? 'border-sky-400 bg-slate-900/80 translate-x-1'
+                        : 'border-slate-700 hover:border-sky-400'
+                    }`}
+                  >
+                    <span className="block font-mono text-[10px] tracking-widest text-sky-400/80">
+                      {item.sector} · {item.code}
+                    </span>
+                    <h3 className="text-base sm:text-lg font-bold group-hover:text-sky-300">
+                      {item.title}
+                    </h3>
+                    <p className="text-xs text-slate-400 font-mono mt-0.5">
+                      {item.tech}
+                    </p>
+                  </button>
+                )
+              })}
+            </nav>
+          ) : (
+            <SectionPanel activeSection={activeSection} />
+          )}
+        </main>
+
+        <footer className="flex flex-wrap items-center justify-between gap-2 pointer-events-auto">
+          <p className="text-slate-500 font-mono text-xs italic">
+            System Status: {selectedProject ? `Tracking ${selectedProject.sector}` : 'Orbital Standby'}
+          </p>
+          <p className="text-slate-600 font-mono text-xs">
+            Select a mission to inspect telemetry
+          </p>
         </footer>
       </div>
+
+      <ProjectDetailModal
+        project={selectedProject}
+        onClose={handleCloseModal}
+        onSelectAdjacent={handleSelectAdjacent}
+      />
     </div>
   )
 }
