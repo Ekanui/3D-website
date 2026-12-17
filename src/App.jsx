@@ -1,52 +1,61 @@
 import { useState, useCallback } from 'react'
-import { PROJECTS, SECTIONS } from './data/projects'
+import { PROJECTS, SECTIONS, getSectionById } from './data/projects'
+import { getActiveSubjectId, resolveSubjectSelection } from './data/subjects'
 import { SpaceScene } from './components/scene/SpaceScene'
 import { ProjectDetailModal } from './components/ui/ProjectDetailModal'
 import { SectionPanel } from './components/ui/SectionPanel'
-import { playHoverTone, playSelectTone, playCloseTone } from './utils/soundFx'
+
 
 export default function App() {
   const [activeSection, setActiveSection] = useState('projects')
   const [selectedProject, setSelectedProject] = useState(null)
-  const [muted, setMuted] = useState(false)
+  const activeSubjectId = getActiveSubjectId({ activeSection, selectedProject })
+  const activeSectionData = getSectionById(activeSection)
 
   const handleSelectProject = useCallback(
     (project) => {
-      playSelectTone(muted)
       setSelectedProject(project)
     },
-    [muted]
+    []
   )
 
   const handleCloseModal = useCallback(() => {
-    playCloseTone(muted)
     setSelectedProject(null)
-  }, [muted])
+  }, [])
 
   const handleSelectAdjacent = useCallback(
     (offset) => {
       if (!selectedProject) return
       const currentIdx = PROJECTS.findIndex((p) => p.id === selectedProject.id)
       const nextIdx = (currentIdx + offset + PROJECTS.length) % PROJECTS.length
-      playSelectTone(muted)
       setSelectedProject(PROJECTS[nextIdx])
     },
-    [selectedProject, muted]
+    [selectedProject]
   )
 
   const handleSwitchSection = useCallback(
     (sectionId) => {
-      playSelectTone(muted)
       setActiveSection(sectionId)
+      setSelectedProject(null)
     },
-    [muted]
+    []
   )
+
+  const handleSelectSubject = useCallback((subjectId) => {
+    const selection = resolveSubjectSelection(subjectId)
+    if (!selection) return
+    setActiveSection(selection.sectionId)
+    setSelectedProject(selection.project)
+  }, [])
 
   return (
     <div className="relative w-full min-h-screen md:h-screen bg-slate-950 text-white overflow-y-auto md:overflow-hidden font-sans uppercase">
       {/* 3D Space Background */}
       <div className="fixed inset-0 z-0">
-        <SpaceScene activeProject={selectedProject} />
+        <SpaceScene
+          activeSubjectId={activeSubjectId}
+          onSelectSubject={handleSelectSubject}
+        />
       </div>
 
       {/* Space HUD Overlay */}
@@ -61,14 +70,14 @@ export default function App() {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <nav aria-label="Sections" className="flex flex-wrap items-center gap-2 pointer-events-auto">
             {SECTIONS.map((section) => {
               const isActive = activeSection === section.id
               return (
                 <button
                   key={section.id}
                   type="button"
-                  onMouseEnter={() => playHoverTone(muted)}
+                  aria-current={isActive ? 'true' : undefined}
                   onClick={() => handleSwitchSection(section.id)}
                   className={`rounded-md border px-3 py-1.5 font-mono text-xs tracking-wider transition-colors ${
                     isActive
@@ -80,17 +89,7 @@ export default function App() {
                 </button>
               )
             })}
-
-            <button
-              type="button"
-              aria-label={muted ? 'Unmute audio' : 'Mute audio'}
-              aria-pressed={muted}
-              onClick={() => setMuted((prev) => !prev)}
-              className="rounded-md border border-slate-700 bg-slate-900/60 px-3 py-1.5 font-mono text-xs tracking-wider text-slate-300 hover:border-sky-400/60 hover:text-white transition-colors"
-            >
-              {muted ? 'Audio: OFF' : 'Audio: ON'}
-            </button>
-          </div>
+          </nav>
         </header>
 
         <main className="my-auto">
@@ -99,13 +98,15 @@ export default function App() {
               aria-label="Mission Projects"
               className="flex flex-col gap-3 sm:gap-4 w-full max-w-xs sm:max-w-sm pointer-events-auto"
             >
+              <p className="font-mono text-xs uppercase tracking-widest text-sky-400">
+                // {getSectionById('projects').label}
+              </p>
               {PROJECTS.map((item) => {
                 const isSelected = selectedProject?.id === item.id
                 return (
                   <button
                     key={item.id}
                     type="button"
-                    onMouseEnter={() => playHoverTone(muted)}
                     onClick={() => handleSelectProject(item)}
                     className={`group text-left border-l-4 pl-5 sm:pl-6 py-3.5 sm:py-4 bg-slate-900/50 backdrop-blur-md transition-all hover:translate-x-2 ${
                       isSelected
@@ -132,11 +133,11 @@ export default function App() {
         </main>
 
         <footer className="flex flex-wrap items-center justify-between gap-2 pointer-events-auto">
-          <p className="text-slate-500 font-mono text-xs italic">
+          <p className="text-slate-400 font-mono text-xs italic">
             System Status: {selectedProject ? `Tracking ${selectedProject.sector}` : 'Orbital Standby'}
           </p>
-          <p className="text-slate-600 font-mono text-xs">
-            Select a mission to inspect telemetry
+          <p className="text-slate-400 font-mono text-xs">
+            {activeSectionData.hint}
           </p>
         </footer>
       </div>

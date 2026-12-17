@@ -1,7 +1,7 @@
 export const SECTIONS = [
-  { id: 'projects', label: 'Missions' },
-  { id: 'about', label: 'Telemetry' },
-  { id: 'contact', label: 'Comms' },
+  { id: 'projects', label: 'Missions', hint: 'Select a mission to inspect its details' },
+  { id: 'about', label: 'Pilot', hint: 'Pilot profile loaded' },
+  { id: 'contact', label: 'Comms', hint: 'Channel open: choose how to reach me' },
 ]
 
 export const PROJECTS = [
@@ -22,11 +22,6 @@ export const PROJECTS = [
     links: [
       { label: 'Source', href: 'https://github.com' },
     ],
-    scenePreset: {
-      cameraPosition: [1.5, 0.6, 8.5],
-      orbitSpeed: 0.24,
-      ringTilt: 0.45,
-    },
   },
   {
     id: 'algorithm-visualizer',
@@ -45,11 +40,6 @@ export const PROJECTS = [
     links: [
       { label: 'Source', href: 'https://github.com' },
     ],
-    scenePreset: {
-      cameraPosition: [-1.8, 0.8, 8.8],
-      orbitSpeed: 0.35,
-      ringTilt: -0.35,
-    },
   },
   {
     id: 'sentiment-analysis',
@@ -68,14 +58,13 @@ export const PROJECTS = [
     links: [
       { label: 'Source', href: 'https://github.com' },
     ],
-    scenePreset: {
-      cameraPosition: [0.4, -0.9, 8.2],
-      orbitSpeed: 0.18,
-      ringTilt: 0.75,
-    },
   },
 ]
 
 export function getProjectById(id) {
   return PROJECTS.find((project) => project.id === id)
+}
+
+export function getSectionById(id) {
+  return SECTIONS.find((section) => section.id === id)
 }

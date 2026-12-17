@@ -1,6 +1,6 @@
 # Space-Themed Interactive 3D Portfolio
 
-Interactive 3D space portfolio for **Nitisak Houngaloune** built with React, Three.js (`@react-three/fiber`, `@react-three/drei`), Tailwind CSS v4, and Web Audio API sound effects.
+Interactive 3D space portfolio for **Nitisak Houngaloune** built with React, Three.js (`@react-three/fiber`, `@react-three/drei`) and Tailwind CSS v4.
 
 ## Scripts
 

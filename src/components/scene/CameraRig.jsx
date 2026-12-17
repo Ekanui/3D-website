@@ -1,12 +1,15 @@
 import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
+import { getCameraTarget } from './sceneConfig'
 
-export function CameraRig({ targetPosition = [0, 0, 10], children }) {
-  const targetVec = useRef(new THREE.Vector3(...targetPosition))
+export function CameraRig({ subject = null, children }) {
+  const targetVec = useRef(new THREE.Vector3(0, 0, 10))
 
   useFrame((state) => {
-    targetVec.current.set(targetPosition[0], targetPosition[1], targetPosition[2])
+    const aspect = state.size.width / state.size.height
+    const target = getCameraTarget(subject, aspect)
+    targetVec.current.set(...target.position)
     state.camera.position.lerp(targetVec.current, 0.04)
 
     const { x, y } = state.pointer

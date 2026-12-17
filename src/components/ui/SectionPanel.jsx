@@ -1,9 +1,11 @@
+import { getSectionById } from '../../data/projects'
+
 export function SectionPanel({ activeSection }) {
   if (activeSection === 'about') {
     return (
       <section className="max-w-md rounded-xl border border-slate-800 bg-slate-900/70 backdrop-blur-md p-6 normal-case pointer-events-auto">
         <p className="font-mono text-xs uppercase tracking-widest text-sky-400">
-          // Orbital Engineering Profile
+          // {getSectionById('about').label}
         </p>
         <h2 className="mt-2 text-xl font-bold text-white">
           Systems, Embedded & Interactive Web
@@ -19,8 +21,8 @@ export function SectionPanel({ activeSection }) {
             <span className="mt-1 block text-slate-200">React / Three.js / C++</span>
           </div>
           <div className="rounded-lg border border-slate-800 bg-slate-950/60 p-3">
-            <span className="block text-slate-500">MISSION FOCUS</span>
-            <span className="mt-1 block text-slate-200">Telemetry & Visualization</span>
+            <span className="block text-slate-500">PILOT FOCUS</span>
+            <span className="mt-1 block text-slate-200">Real-time Systems & Visualization</span>
           </div>
         </div>
       </section>
@@ -31,7 +33,7 @@ export function SectionPanel({ activeSection }) {
     return (
       <section className="max-w-md rounded-xl border border-slate-800 bg-slate-900/70 backdrop-blur-md p-6 normal-case pointer-events-auto">
         <p className="font-mono text-xs uppercase tracking-widest text-sky-400">
-          // Direct Uplink
+          // {getSectionById('contact').label}
         </p>
         <h2 className="mt-2 text-xl font-bold text-white">
           Open Communication Channels

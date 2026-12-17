@@ -1,8 +1,10 @@
 import { Component, Suspense } from 'react'
 import { Canvas } from '@react-three/fiber'
-import { getTargetCameraState } from './sceneConfig'
+import { BASE_DISTANCE, FOV, getCameraTarget } from './sceneConfig'
+import { getSubjectById } from '../../data/subjects'
 import { StarfieldBackground } from './StarfieldBackground'
 import { PlanetSystem } from './PlanetSystem'
+import { SubjectPlanets } from './SubjectPlanets'
 import { CameraRig } from './CameraRig'
 
 class WebGLErrorBoundary extends Component {
@@ -20,7 +22,7 @@ class WebGLErrorBoundary extends Component {
       return (
         <div
           data-testid="scene-fallback"
-          className="w-full h-full bg-gradient-to-br from-slate-950 via-indigo-950/60 to-slate-950"
+          className="w-full h-full bg-to-br from-slate-950 via-indigo-950/60 to-slate-950"
         />
       )
     }
@@ -28,23 +30,23 @@ class WebGLErrorBoundary extends Component {
   }
 }
 
-export function SpaceScene({ activeProject = null }) {
-  const { position, accentColor, orbitSpeed, ringTilt } =
-    getTargetCameraState(activeProject)
+export function SpaceScene({ activeSubjectId = null, onSelectSubject = () => {} }) {
+  const subject = getSubjectById(activeSubjectId) ?? null
+  const { accentColor } = getCameraTarget(subject)
 
   return (
     <WebGLErrorBoundary>
       <Canvas
-        camera={{ position: [0, 0, 10], fov: 50 }}
+        camera={{ position: [0, 0, BASE_DISTANCE], fov: FOV }}
         dpr={[1, 2]}
       >
         <Suspense fallback={null}>
           <StarfieldBackground accentColor={accentColor} />
-          <CameraRig targetPosition={position}>
-            <PlanetSystem
-              accentColor={accentColor}
-              orbitSpeed={orbitSpeed}
-              ringTilt={ringTilt}
+          <CameraRig subject={subject}>
+            <PlanetSystem accentColor={accentColor} />
+            <SubjectPlanets
+              activeSubjectId={activeSubjectId}
+              onSelect={onSelectSubject}
             />
           </CameraRig>
         </Suspense>
