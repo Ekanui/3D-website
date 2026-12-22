@@ -8,6 +8,7 @@ import {
   FOCUS_ZOOM,
   getFitDistance,
   getCameraTarget,
+  dampFactor,
 } from './sceneConfig'
 import { SUBJECT_PLANETS } from '../../data/subjects'
 
@@ -47,5 +48,15 @@ describe('getCameraTarget', () => {
     expect(t.position[1]).toBeCloseTo(p.position[1] * FOCUS_PULL)
     expect(t.position[2]).toBeCloseTo(BASE_DISTANCE - FOCUS_ZOOM)
     expect(t.accentColor).toBe(p.accentColor)
+  })
+})
+
+describe('dampFactor', () => {
+  it('computes clamped frame-rate-independent damping factor in (0, 1)', () => {
+    const f1 = dampFactor(3, 0.016)
+    const f2 = dampFactor(3, 10)
+    expect(f1).toBeGreaterThan(0)
+    expect(f1).toBeLessThan(1)
+    expect(f2).toBeLessThan(1)
   })
 })

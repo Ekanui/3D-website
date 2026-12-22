@@ -1,9 +1,14 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, lazy, Suspense } from 'react'
 import { PROJECTS, SECTIONS, getSectionById } from './data/projects'
 import { getActiveSubjectId, resolveSubjectSelection } from './data/subjects'
-import { SpaceScene } from './components/scene/SpaceScene'
 import { ProjectDetailModal } from './components/ui/ProjectDetailModal'
 import { SectionPanel } from './components/ui/SectionPanel'
+
+const SpaceScene = lazy(() =>
+  import('./components/scene/SpaceScene').then((mod) => ({
+    default: mod.SpaceScene,
+  }))
+)
 
 
 export default function App() {
@@ -52,10 +57,12 @@ export default function App() {
     <div className="relative w-full min-h-screen md:h-screen bg-slate-950 text-white overflow-y-auto md:overflow-hidden font-sans uppercase">
       {/* 3D Space Background */}
       <div className="fixed inset-0 z-0">
-        <SpaceScene
-          activeSubjectId={activeSubjectId}
-          onSelectSubject={handleSelectSubject}
-        />
+        <Suspense fallback={<div className="w-full h-full bg-slate-950" />}>
+          <SpaceScene
+            activeSubjectId={activeSubjectId}
+            onSelectSubject={handleSelectSubject}
+          />
+        </Suspense>
       </div>
 
       {/* Space HUD Overlay */}

@@ -1,3 +1,5 @@
+import * as THREE from 'three'
+
 export const FOV = 50
 export const BASE_DISTANCE = 10
 export const SCENE_HALF_WIDTH = 5.5
@@ -30,4 +32,48 @@ export function getCameraTarget(subject, aspect) {
     ],
     accentColor: subject.accentColor,
   }
+}
+
+export function dampFactor(speed, delta) {
+  const clamped = Math.min(Math.max(delta, 0), 0.1)
+  return 1 - Math.exp(-speed * clamped)
+}
+
+export function createAtmosphereUniforms(
+  accentColor = DEFAULT_ACCENT,
+  intensity = 0.85,
+  power = 3.0
+) {
+  return {
+    uColor: { value: new THREE.Color(accentColor) },
+    uIntensity: { value: intensity },
+    uPower: { value: power },
+  }
+}
+
+export function buildOrbitRingPoints(radius, segments = 72, yOffset = 0) {
+  const points = []
+  for (let i = 0; i <= segments; i += 1) {
+    const theta = (i / segments) * Math.PI * 2
+    points.push([
+      Math.cos(theta) * radius,
+      yOffset,
+      Math.sin(theta) * radius,
+    ])
+  }
+  return points
+}
+
+export function getUniqueOrbitRadii(planets) {
+  const seen = new Set()
+  const radii = []
+  for (const planet of planets) {
+    const [x, y, z] = planet.position
+    const r = Number(Math.hypot(x, y, z).toFixed(2))
+    if (r > 0 && !seen.has(r)) {
+      seen.add(r)
+      radii.push(r)
+    }
+  }
+  return radii
 }

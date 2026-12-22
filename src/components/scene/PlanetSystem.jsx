@@ -1,5 +1,6 @@
 import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
+import { AtmosphereShell } from './AtmosphereShell'
 export function PlanetSystem({ accentColor = '#38bdf8' }) {
   const systemRef = useRef()
   const coreRef = useRef()
@@ -37,6 +38,8 @@ export function PlanetSystem({ accentColor = '#38bdf8' }) {
           metalness={0.35}
         />
       </mesh>
+
+      <AtmosphereShell accentColor={accentColor} radius={1.28} />
     </group>
   )
 }
